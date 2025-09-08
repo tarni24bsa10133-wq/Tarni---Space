@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Contact Messages</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Lucida Sans', sans-serif;
+            background: linear-gradient(135deg, #110101 0%, #9a490c 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.1), transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.1), transparent),
+                radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.1), transparent);
+            background-repeat: repeat;
+            background-size: 200px 100px;
+            animation: sparkle 20s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes sparkle {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-100px); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .admin-header h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            color: #ac7e63;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #ac7e63, #d4a574, #ac7e63);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        .admin-header p {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.8);
+            margin-top: 10px;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .stat-item {
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(172, 126, 99, 0.2);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(172, 126, 99, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            border-color: rgba(172, 126, 99, 0.4);
+        }
+
+        .stat-item:hover::before {
+            left: 100%;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ac7e63, #d53d0a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #ac7e63;
+        }
+
+        .messages-section {
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .filters-container {
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(172, 126, 99, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #ac7e63;
+            font-size: 1rem;
+        }
+
+        .filter-input, .filter-select {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(172, 126, 99, 0.3);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            border-color: #ac7e63;
+            box-shadow: 0 0 20px rgba(172, 126, 99, 0.3);
+        }
+
+        .filter-input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #d53d0a, #9a490c);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            height: fit-content;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(213, 61, 10, 0.4);
+        }
+
+        .message-card {
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(172, 126, 99, 0.2);
+            margin-bottom: 2rem;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        .message-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ac7e63, #d53d0a);
+        }
+
+        .message-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(172, 126, 99, 0.4);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+        }
+
+        .message-header {
+            padding: 2rem;
+            border-bottom: 1px solid rgba(172, 126, 99, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .sender-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sender-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ac7e63;
+        }
+
+        .sender-email {
+            color: #d4a574;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sender-email:hover {
+            color: #ac7e63;
+        }
+
+        .message-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .message-date {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-new {
+            background: linear-gradient(135deg, #d53d0a, #9a490c);
+            color: white;
+            box-shadow: 0 5px 15px rgba(213, 61, 10, 0.3);
+        }
+
+        .status-read {
+            background: linear-gradient(135deg, #ac7e63, #8b6a4d);
+            color: white;
+            box-shadow: 0 5px 15px rgba(172, 126, 99, 0.3);
+        }
+
+        .message-content {
+            padding: 2rem;
+        }
+
+        .subject {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ac7e63;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(172, 126, 99, 0.1);
+            border-radius: 12px;
+            border-left: 4px solid #ac7e63;
+        }
+
+        .message-text {
+            line-height: 1.7;
+            color: rgba(255,255,255,0.9);
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(172, 126, 99, 0.1);
+        }
+
+        .message-actions {
+            padding: 2rem;
+            background: rgba(0,0,0,0.2);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .mark-read-btn {
+            background: linear-gradient(135deg, #ac7e63, #8b6a4d);
+            color: white;
+        }
+
+        .mark-read-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(172, 126, 99, 0.4);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #d53d0a, #9a490c);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(213, 61, 10, 0.4);
+        }
+
+        .reply-btn {
+            background: linear-gradient(135deg, #d4a574, #ac7e63);
+            color: white;
+        }
+
+        .reply-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 165, 116, 0.4);
+        }
+
+        .no-messages {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: rgba(255,255,255,0.7);
+            font-size: 1.3rem;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(172, 126, 99, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #ac7e63;
+            font-size: 1.3rem;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(172, 126, 99, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 1000;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(172, 126, 99, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.success {
+            background: rgba(172, 126, 99, 0.9);
+            color: white;
+        }
+
+        .notification.info {
+            background: rgba(212, 165, 116, 0.9);
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .simulate-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #ac7e63, #d53d0a);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(172, 126, 99, 0.3);
+            z-index: 100;
+        }
+
+        .simulate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(172, 126, 99, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 15px;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .message-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1.5rem;
+            }
+
+            .message-meta {
+                align-items: flex-start;
+            }
+
+            .message-actions {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>📧 Admin Dashboard</h1>
+            <p>Contact Messages Management System</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-icon">📊</div>
+                <div class="stat-number" id="totalMessages">0</div>
+                <div class="stat-label">Total Messages</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">🆕</div>
+                <div class="stat-number" id="newMessages">0</div>
+                <div class="stat-label">New Messages</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">📅</div>
+                <div class="stat-number" id="todayMessages">0</div>
+                <div class="stat-label">Today's Messages</div>
+            </div>
+        </div>
+
+        <div class="messages-section">
+            <div class="filters-container">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="searchInput">🔍 Search Messages</label>
+                        <input type="text" id="searchInput" class="filter-input" placeholder="Search by name, email, subject...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="statusFilter">📋 Filter by Status</label>
+                        <select id="statusFilter" class="filter-select">
+                            <option value="all">All Messages</option>
+                            <option value="new">New Messages Only</option>
+                            <option value="read">Read Messages Only</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="dateFilter">📆 Filter by Date</label>
+                        <input type="date" id="dateFilter" class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button class="clear-btn" onclick="clearFilters()">🔄 Clear All Filters</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loadingIndicator" class="loading pulse">
+                ✨ Loading messages from the digital realm...
+            </div>
+
+            <div id="messagesContainer">
+                <!-- Messages will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <button class="simulate-btn" onclick="simulateNewMessage()" title="Simulate receiving a new message">
+        ✨ New Message
+    </button>
+
+    <script>
+        // Sample data storage (in a real application, this would be connected to a database)
+        let messages = [
+            {
+                id: 1,
+                name: "Alexandra Chen",
+                email: "alexandra@techcorp.com",
+                subject: "Business Partnership Proposal",
+                message: "Hello! I represent TechCorp Industries and we're interested in exploring a potential partnership with your organization. We believe our expertise in digital transformation could complement your services perfectly. Could we schedule a meeting to discuss this opportunity further?",
+                date: new Date().toISOString(),
+                status: "new"
+            },
+            {
+                id: 2,
+                name: "Marcus Rodriguez", 
+                email: "marcus.dev@gmail.com",
+                subject: "Website Development Inquiry",
+                message: "Hi there! I'm a freelance web developer and I came across your amazing website. I'm particularly impressed by the design and functionality. I'd love to learn more about your development process and potentially collaborate on future projects. Do you offer mentorship or consultation services?",
+                date: new Date(Date.now() - 86400000).toISOString(), // Yesterday
+                status: "read"
+            },
+            {
+                id: 3,
+                name: "Sarah Thompson",
+                email: "sarah@designstudio.co.uk", 
+                subject: "Creative Collaboration Request",
+                message: "Good day! I'm the creative director at Design Studio UK. We're working on a large-scale project that requires expertise in user experience design. After reviewing your portfolio, we believe you'd be an excellent fit for this collaboration. The project involves creating an immersive digital experience for a luxury brand. Would you be interested in discussing this opportunity?",
+                date: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
+                status: "new"
+            },
+            {
+                id: 4,
+                name: "David Kim",
+                email: "d.kim@startupventures.com",
+                subject: "Investment Opportunity Discussion",
+                message: "Hello! I'm reaching out from Startup Ventures regarding a potential investment opportunity. We've been following your work and are impressed by your innovative approach to digital solutions. We'd like to schedule a call to discuss how we might support your next venture. Are you available for a brief conversation this week?",
+                date: new Date(Date.now() - 259200000).toISOString(), // 3 days ago
+                status: "read"
+            }
+        ];
+
+        let filteredMessages = [...messages];
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('loadingIndicator').style.display = 'none';
+                loadMessages();
+                updateStats();
+            }, 1500);
+
+            // Add event listeners for filters
+            document.getElementById('searchInput').addEventListener('input', applyFilters);
+            document.getElementById('statusFilter').addEventListener('change', applyFilters);
+            document.getElementById('dateFilter').addEventListener('change', applyFilters);
+        });
+
+        function loadMessages() {
+            const container = document.getElementById('messagesContainer');
+            
+            if (filteredMessages.length === 0) {
+                container.innerHTML = '<div class="no-messages">🌟 No messages found matching your search criteria.<br>Try adjusting your filters or check back later for new messages!</div>';
+                return;
+            }
+
+            container.innerHTML = filteredMessages.map(message => `
+                <div class="message-card" data-id="${message.id}">
+                    <div class="message-header">
+                        <div class="sender-info">
+                            <div class="sender-name">${message.name}</div>
+                            <a href="mailto:${message.email}" class="sender-email">${message.email}</a>
+                        </div>
+                        <div class="message-meta">
+                            <div class="message-date">${formatDate(message.date)}</div>
+                            <span class="status-badge status-${message.status}">${message.status}</span>
+                        </div>
+                    </div>
+                    <div class="message-content">
+                        <div class="subject">📄 ${message.subject}</div>
+                        <div class="message-text">${message.message}</div>
+                    </div>
+                    <div class="message-actions">
+                        ${message.status === 'new' ? `<button class="action-btn mark-read-btn" onclick="markAsRead(${message.id})">✓ Mark as Read</button>` : ''}
+                        <button class="action-btn reply-btn" onclick="replyToMessage('${message.email}', '${message.subject}')">↩ Reply</button>
+                        <button class="action-btn delete-btn" onclick="deleteMessage(${message.id})">🗑 Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            const today = new Date().toDateString();
+            const todayMessages = messages.filter(msg => new Date(msg.date).toDateString() === today);
+            const newMessages = messages.filter(msg => msg.status === 'new');
+
+            document.getElementById('totalMessages').textContent = messages.length;
+            document.getElementById('newMessages').textContent = newMessages.length;
+            document.getElementById('todayMessages').textContent = todayMessages.length;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays === 1) return 'Today at ' + date.toLocaleTimeString();
+            if (diffDays === 2) return 'Yesterday at ' + date.toLocaleTimeString();
+            if (diffDays <= 7) return `${diffDays - 1} days ago`;
+            return date.toLocaleDateString() + ' at ' + date.toLocaleTimeString();
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            filteredMessages = messages.filter(message => {
+                const matchesSearch = !searchTerm || 
+                    message.name.toLowerCase().includes(searchTerm) ||
+                    message.email.toLowerCase().includes(searchTerm) ||
+                    message.subject.toLowerCase().includes(searchTerm) ||
+                    message.message.toLowerCase().includes(searchTerm);
+
+                const matchesStatus = statusFilter === 'all' || message.status === statusFilter;
+
+                const matchesDate = !dateFilter || 
+                    new Date(message.date).toDateString() === new Date(dateFilter).toDateString();
+
+                return matchesSearch && matchesStatus && matchesDate;
+            });
+
+            loadMessages();
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('dateFilter').value = '';
+            filteredMessages = [...messages];
+            loadMessages();
+            showNotification('🔄 All filters cleared!', 'info');
+        }
+
+        function markAsRead(messageId) {
+            const message = messages.find(msg => msg.id === messageId);
+            if (message) {
+                message.status = 'read';
+                applyFilters();
+                updateStats();
+                showNotification('✅ Message marked as read!', 'success');
+            }
+        }
+
+        function deleteMessage(messageId) {
+            if (confirm('🗑 Are you sure you want to delete this message? This action cannot be undone.')) {
+                messages = messages.filter(msg => msg.id !== messageId);
+                filteredMessages = filteredMessages.filter(msg => msg.id !== messageId);
+                loadMessages();
+                updateStats();
+                showNotification('🗑 Message deleted successfully!', 'success');
+            }
+        }
+
+        function replyToMessage(email, subject) {
+            const replySubject = `Re: ${subject}`;
+            const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(replySubject)}`;
+            window.location.href = mailtoLink;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+
+        function simulateNewMessage() {
+            const sampleMessages = [
+                {
+                    name: "Emma Johnson",
+                    email: "emma.j@creativeagency.com",
+                    subject: "Brand Identity Project",
+                    message: "Hi! We're looking for a creative partner to help develop a comprehensive brand identity for our new client in the sustainable fashion industry. Your portfolio really caught our attention!"
+                },
+                {
+                    name: "Ryan Mitchell",
+                    email: "ryan@techinnovate.io",
+                    subject: "Freelance Development Opportunity",
+                    message: "Hello! I'm reaching out regarding a freelance web development project. We need someone with your expertise to help build a cutting-edge e-commerce platform. Are you available for new projects?"
+                },
+                {
+                    name: "Sophie Chen",
+                    email: "s.chen@digitalmarketing.co",
+                    subject: "Marketing Collaboration Proposal",
+                    message: "Good morning! Our digital marketing agency is looking to collaborate with talented designers and developers. We have several exciting projects coming up and would love to discuss potential partnership opportunities."
+                }
+            ];
+
+            const randomMessage = sampleMessages[Math.floor(Math.random() * sampleMessages.length)];
+            const newMessage = {
+                id: Date.now(),
+                ...randomMessage,
+                date: new Date().toISOString(),
+                status: "new"
+            };
+            
+            messages.unshift(newMessage);
+            applyFilters();
+            updateStats();
+            showNotification('✨ New message received from ' + newMessage.name + '!', 'info');
+        }
+    </script>
+</body>
+</html>
